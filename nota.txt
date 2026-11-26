@@ -1,0 +1,34 @@
+# Llama 3.3 IDE Dashboard
+
+Entorno interactivo web para aprendizaje y desarrollo en Python impulsado por **Llama 3.3 70B** (vía **Groq API**). Combina una interfaz conversacional estilo IDE con bloques de código resaltados, terminal de depuración integrada y gestión inteligente de memoria conversacional mediante resúmenes comprimidos.
+
+## Ubicación del Proyecto
+
+`/media/cangrejo2001/www00/www/modelo_inteligencia/groq`
+
+## Stack Tecnológico
+
+* **Backend:** Python 3, Flask, Groq SDK (`llama-3.3-70b-versatile`), `python-dotenv`.
+* **Frontend:** HTML5, CSS3 con metodología **BEM**, JavaScript Vanilla.
+* **Librerías UI (CDN):** `Marked.js` (renderizado Markdown) y `Prism.js` (resaltado de sintaxis estilo VS Code).
+
+## Estructura del Proyecto
+
+```text
+groq/
+├── app.py                  # Servidor Flask y rutas de la API REST
+├── .env                    # Clave de API (GROQ_API_KEY)
+├── test_groq.py            # Script de prueba de conexión con Groq
+├── README.md               # Documentación del proyecto
+├── src/
+│   ├── __init__.py
+│   └── chat_manager.py     # Clase ChatManager: historial, contexto y resúmenes
+├── templates/
+│   └── index.html          # Estructura del dashboard, input-card y terminal
+└── static/
+    ├── css/
+    │   └── main.css        # Tema oscuro, sidebar colapsable, bloques IDE y consola
+    ├── js/
+    │   └── main.js         # Comunicación con Flask, Prism.js, consola y memoria
+    ├── font/               # Tipografías locales
+    └── img/                # Recursos gráficos
