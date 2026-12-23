@@ -1,29 +1,29 @@
-# Documentación Técnica del Proyecto: Llama 3.3 IDE Dashboard (Groq + Supabase)
+# Documentación Técnica del Proyecto: Llama 3.3 IDE Dashboard (Groq + Supabase + Vercel)
 
 ## 1. Arquitectura General (Backend y Frontend)
 
-El proyecto es un entorno interactivo web de aprendizaje y asistencia técnica en Python con estética de IDE, terminal de depuración integrada y gestión de memoria conversacional persistente en la nube.
+Aplicación web interactiva de aprendizaje y desarrollo en Python con estética de IDE, consola de depuración en vivo y gestión de memoria conversacional persistente en la nube.
 
-*   **Backend Stateless (Python + Flask + Supabase):** Servidor Flask (`app.py`) que expone vistas HTML y endpoints JSON. La clase `ChatManager` (`src/chat_manager.py`) opera de forma **100% stateless** (sin guardar historial en RAM), consultando y persistiendo tanto el historial activo como los resúmenes comprimidos en **PostgreSQL mediante Supabase API** (`supabase-py`), dejando la aplicación lista para entornos serverless como **Vercel**.
+*   **Backend Stateless (Python + Flask + Supabase):** Servidor Flask (`app.py`) desplegado en **Vercel** (`@vercel/python`). La clase `ChatManager` (`src/chat_manager.py`) opera de forma **100% stateless** (sin guardar estado en RAM), persistiendo tanto el historial activo como los resúmenes comprimidos en **PostgreSQL mediante Supabase API** (`supabase-py`).
 *   **Conexión LLM (Groq API):** Utiliza el SDK oficial de `openai` apuntando a `https://groq.com` con el modelo activo `qwen/qwen3.8-27b`.
-*   **Sistema de Memoria Comprimida (12%):** Al invocar `/resumir`, un agente archivista sintetiza los mensajes activos de la tabla `mensajes` a un máximo del 12% de su tamaño, guarda el concepto resultante en la tabla `resumenes` y limpia los mensajes detallados de la sesión. En cada nueva consulta, reconstruye el `system_prompt` inyectando todos los resúmenes acumulados desde Supabase.
+*   **Sistema de Memoria Comprimida (12%):** Al invocar `/resumir`, un agente archivista sintetiza los mensajes activos de la tabla `mensajes` a un máximo del 12% de su tamaño, almacena el concepto en la tabla `resumenes` y limpia los mensajes detallados de la sesión. En cada nueva consulta, reconstruye el `system_prompt` inyectando todos los resúmenes acumulados desde Supabase.
 *   **Frontend (HTML5 + CSS BEM + Vanilla JS):** Interfaz de página única (`templates/index.html`) con sidebar colapsable para gestión de memoria, renderizado de respuestas Markdown con bloques de código estilo IDE (etiqueta de lenguaje + botón de copiado rápido), terminal de depuración visual en tiempo real (`#console-log`) y tarjeta de entrada (`input-card`) autoexpandible.
 
 ---
 
 ## 2. Tecnologías, Versiones y Librerías Usadas
 
-*   **Entorno de Desarrollo Local:** Linux Mint Zena (Python 3.12 nativo) ejecutando entorno virtual `.venv` con **Python 3.14** (verificado compatible con todas las dependencias).
-*   **Runtime Objetivo de Producción:** Python 3.12 en **Vercel** (`@vercel/python`).
-*   **Backend & Base de Datos:**
-    *   `Flask`: Servidor web, renderizado Jinja2 y API REST.
+*   **Entorno Local:** Linux Mint Zena (Python 3.12 nativo) ejecutando entorno virtual `.venv` con **Python 3.14** (verificado compatible con todas las dependencias).
+*   **Producción:** **Vercel** (Python 3.12 serverless) + **Supabase** (PostgreSQL gestionado en región Américas).
+*   **Backend & APIs (`requirements.txt`):**
+    *   `flask`: Servidor web, renderizado Jinja2 y API REST.
     *   `openai`: Cliente HTTP configurado contra `https://groq.com` (modelo `qwen/qwen3.8-27b`).
     *   `supabase` (`v2.34.3`): SDK oficial de Python para operaciones CRUD sobre PostgreSQL vía PostgREST.
     *   `python-dotenv`: Carga de variables de entorno (`GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_KEY`).
 *   **Frontend (vía CDN y local):**
     *   `Marked.js` (`v15.0.12`): Conversión de Markdown a HTML.
     *   `Prism.js` (`v1.29.0`, tema `prism-okaidia`): Resaltado de sintaxis para `python`, `javascript`, `bash` y `css`.
-    *   `CSS3 (BEM)`: Arquitectura de estilos modular en `static/css/main.css` con fuentes locales (`DancingScript` y `Raleway`).
+    *   `CSS3 (BEM)`: Arquitectura de estilos modular en `static/css/main.css` con tipografías locales (`DancingScript` y `Raleway`).
 
 ---
 
@@ -31,37 +31,39 @@ El proyecto es un entorno interactivo web de aprendizaje y asistencia técnica e
 
 ```text
 /media/cangrejo2001/www00/www/modelo_inteligencia/groq
-├── app.py                  # Servidor Flask y endpoints REST
-├── requirements.txt        # (A crear para Vercel: flask, openai, python-dotenv, supabase)
-├── vercel.json             # (A crear para Vercel: enrutamiento @vercel/python)
-├── .env                    # Variables secretas locales (ignorado en Git)
-├── .gitignore              # Exclusiones de Git (.venv, .env, nota.txt, __pycache__)
-├── nota.txt                # Apuntes locales privados (excluido de Git)
-├── notas.md                # Notas técnicas del proyecto
-├── README.md               # Documentación general
-├── test_groq.py            # Script de pruebas de API
-├── backups/                # Respaldos .bak
-├── docs/                   # Documentación adicional
-├── logs/                   # Logs locales
+├── app.py                      # Servidor Flask y endpoints REST
+├── requirements.txt            # Dependencias Python para Vercel (flask, openai, python-dotenv, supabase)
+├── vercel.json                 # Configuración de despliegue serverless (@vercel/python)
+├── .env                        # Variables secretas locales (ignorado en Git)
+├── .gitignore                  # Exclusiones de Git (.venv, .env, nota.txt, __pycache__)
+├── nota.txt                    # Apuntes locales privados (excluido de Git)
+├── notas.md                    # Notas técnicas del proyecto
+├── README.md                   # Documentación general
+├── test_groq.py                # Script de pruebas de API
+├── backups/                    # Respaldos .bak
+├── docs/
+│   ├── notas.md
+│   └── resumen_arquiteruta.md  # Documentación técnica del repositorio
+├── logs/                       # Logs locales
 ├── src/
 │   ├── __init__.py
-│   └── chat_manager.py     # Clase ChatManager conectada a Groq y Supabase (stateless)
+│   └── chat_manager.py         # Clase ChatManager conectada a Groq y Supabase (stateless + tipado estricto)
 ├── static/
 │   ├── css/
-│   │   └── main.css        # Estilos BEM, layout IDE, sidebar y consola
-│   ├── font/               # Tipografías locales
-│   ├── img/                # Imágenes estáticas
+│   │   └── main.css            # Estilos BEM, layout IDE, sidebar y consola
+│   ├── font/                   # Tipografías locales
+│   ├── img/                    # Imágenes estáticas
 │   └── js/
-│       └── main.js         # Lógica UI, fetch API, consola de depuración, bloques IDE y CRUD memoria
+│       └── main.js             # Lógica UI, fetch API, consola de depuración, bloques IDE y CRUD memoria
 └── templates/
-    └── index.html          # Plantilla principal del dashboard
+    └── index.html              # Plantilla principal del dashboard
 ```
 
 ---
 
 ## 4. Código Clave y Esquema de Base de Datos Actual
 
-### Esquema PostgreSQL en Supabase (RLS desactivado para acceso backend con `sb_secret_...`)
+### Esquema PostgreSQL en Supabase (RLS desactivado para acceso backend con clave secreta)
 
 ```sql
 CREATE TABLE mensajes (
@@ -80,9 +82,9 @@ CREATE TABLE resumenes (
 );
 ```
 
-### Endpoints de `app.py`
+### Endpoints Actuales de `app.py`
 
-| Método | Ruta | Descripción | Respuesta JSON |
+| Método | Ruta | Descripción | Respuesta |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/` | Renderiza `templates/index.html` | HTML |
 | `POST` | `/preguntar` | Inserta mensaje en `mensajes`, reconstruye contexto y consulta Groq | `{"respuesta": str}` |
@@ -90,7 +92,7 @@ CREATE TABLE resumenes (
 | `GET` | `/resumenes` | Lista todos los registros de `resumenes` (`id`, `contenido`) | `{"resumenes": list[dict]}` |
 | `DELETE` | `/eliminar_resumen/<int:indice>` | Elimina el registro en `resumenes` por su `id` real en PostgreSQL | `{"status": "deleted", "item": dict}` |
 
-### Núcleo de `src/chat_manager.py` (Tipado estricto Pylance + Supabase)
+### Núcleo de `src/chat_manager.py`
 
 ```python
 class ChatManager:
@@ -114,23 +116,21 @@ class ChatManager:
 
 ## 5. Estado Actual: Qué Funciona, Pendientes y Próximo Paso Exacto
 
-### ✅ Qué funciona (Probado y verificado en local)
-*   **Conexión completa Groq + Supabase:** Las consultas se guardan en la tabla `mensajes` y responden en ~3 segundos usando `qwen/qwen3.8-27b`.
-*   **Memoria de largo plazo persistente:** El botón **🧠 Resumir Memoria** condensa la conversación al 12%, inserta el concepto en la tabla `resumenes`, limpia `mensajes` y sincroniza el sidebar al recargar la página.
+### ✅ Qué funciona (Probado y verificado en Producción en Vercel)
+*   **Despliegue activo en Vercel:** Conectado al repositorio `rata-peregrina/groq_chat_boot_cangrejo2001` (rama `main`) con variables de entorno configuradas (`GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_KEY`).
+*   **Persistencia total en Supabase:** Los mensajes y resúmenes comprimidos al 12% se guardan en PostgreSQL y se sincronizan automáticamente al recargar la página o abrir desde cualquier dispositivo.
 *   **Frontend completo (`static/js/main.js`):**
-    *   Bloques de código `.code-ide` con resaltado Prism.js, botón `📋 Copiar` y fallback `📄 TEXT` cuando el bloque no declara lenguaje.
+    *   Bloques de código `.code-ide` con resaltado Prism.js, botón `📋 Copiar` y fallback `📄 TEXT` cuando no se especifica lenguaje.
     *   Terminal de depuración en vivo (`logConsola`, `limpiarConsola`) con timestamps.
     *   Utilidades de barra (`limpiarPantalla`, `copiarUltimaRespuesta`) y soporte `Enter` (enviar) vs `Shift + Enter` (nueva línea).
     *   Eliminación de resúmenes usando el `id` real de Supabase (`item.id`).
 
-### ⚠️ Pendientes y Deuda Técnica Menor
-1.  **Archivos de configuración para Vercel:** Aún faltan crear `requirements.txt` y `vercel.json` en la raíz del repositorio antes de hacer `git push`.
-2.  **Seguridad en Git:** Verificar que `nota.txt` (que contiene credenciales locales) sea removido del tracking de Git (`git rm --cached nota.txt`) y añadido a `.gitignore` antes del commit.
-3.  **Botón sin implementar:** El botón `⚙️ Ajustes de Modelo` en el sidebar aún no tiene modal ni lógica asociada (ideal para permitir cambiar dinámicamente entre modelos de Groq o ajustar `max_tokens`).
-4.  **Multiusuario / Sesiones:** Actualmente `session_id` usa el valor fijo `"victor_default"`.
+### ⚠️ Pendientes y Mejoras Planificadas
+1.  **Autenticación / Login privado (En curso - diseño listo, falta aplicar archivos):** Actualmente la URL de Vercel es pública y usa `session_id = "victor_default"`. Falta implementar `templates/login.html` y el decorador `@login_requerido` en `app.py` con variables de entorno (`APP_USER`, `APP_PASSWORD`, `SECRET_KEY`).
+2.  **Rotación de llaves API:** Regenerar `GROQ_API_KEY` y `SUPABASE_KEY` y actualizarlas en `.env` y Vercel por higiene de seguridad.
+3.  **Botón `⚙️ Ajustes de Modelo`:** Aún sin modal asociado en el frontend para cambiar dinámicamente de modelo o `max_tokens`.
 
 ### 🎯 Próximo Paso Exacto
-1.  Asegurar `.gitignore` (`git rm --cached nota.txt` y agregar `nota.txt` y `.env`).
-2.  Crear `requirements.txt` (`flask`, `openai`, `python-dotenv`, `supabase`) y `vercel.json` en la raíz del proyecto.
-3.  Hacer `git add`, `git commit` y `git push` a `https://github.com/rata-peregrina/groq_chat_boot_cangrejo2001`.
-4.  Importar el repositorio en **Vercel**, cargar las variables de entorno `GROQ_API_KEY`, `SUPABASE_URL` y `SUPABASE_KEY`, y desplegar.
+1.  Crear `templates/login.html` y actualizar `app.py` con el sistema de inicio de sesión por variables de entorno (`APP_USER`, `APP_PASSWORD`, `SECRET_KEY`).
+2.  Cargar esas 3 variables en `.env` local y en **Vercel → Configuración → Variables de entorno**.
+3.  Hacer `git add`, `git commit` y `git push origin main` para que Vercel despliegue la pantalla de acceso protegida.
